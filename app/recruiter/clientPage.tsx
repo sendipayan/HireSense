@@ -63,71 +63,52 @@ export default function RecruiterDashboardPage() {
 
     useEffect(() => {
         const fetchDashboardData = async () => {
-            // Fetch jobs
             try {
-                const res = await axios.post("/api/recruiter/getjob", {
-                    status: "ACTIVE",
-                    search: "",
-                    cursor: null,
-                })
-                const data = await res.data
-                console.log(data)
-                setJobs(data.job || [])
-            } catch (error) {
-                console.error("Error fetching jobs:", error)
-                toast.error("Failed to load jobs")
-                setJobs([]) // Set empty array on error
+                await Promise.all([
+                    axios.post("/api/recruiter/getjob", {
+                        status: "ACTIVE",
+                        search: "",
+                        cursor: null,
+                    })
+                        .then(({ data }) => setJobs(data.job || []))
+                        .catch((error) => {
+                            console.error("Error fetching jobs:", error)
+                            toast.error("Failed to load jobs")
+                            setJobs([])
+                        }),
+                    axios.get("/api/recruiter/get_applications")
+                        .then(({ data }) => setApplications(data.applications || []))
+                        .catch((error) => {
+                            console.error("Error fetching applications:", error)
+                            toast.error("Failed to load applications")
+                            setApplications([])
+                        }),
+                    axios.post(
+                        "/api/recruiter/get_interview",
+                        { status: "SCHEDULED", cursor: null },
+                        { withCredentials: true },
+                    )
+                        .then(({ data }) => setInterviews((data.interviews || []).slice(0, 2)))
+                        .catch((error) => {
+                            console.error("Error fetching interviews:", error)
+                            toast.error("Failed to load interviews")
+                            setInterviews([])
+                        }),
+                    axios.get("/api/recruiter/stats/dashboard")
+                        .then(({ data }) => setStat({
+                            jobs: data.jobs || 0,
+                            applications: data.applications || 0,
+                            interviews: data.interviews || 0,
+                            scheduled: data.scheduled || 0,
+                        }))
+                        .catch((error) => {
+                            console.error("Error fetching stats:", error)
+                            setStat({ jobs: 0, applications: 0, interviews: 0, scheduled: 0 })
+                        }),
+                ])
+            } finally {
+                setInitialLoad(false)
             }
-
-            // Fetch applications
-            try {
-                const res1 = await axios.get("/api/recruiter/get_applications")
-                const data1 = await res1.data
-                setApplications(data1.applications || [])
-            } catch (error) {
-                console.error("Error fetching applications:", error)
-                toast.error("Failed to load applications")
-                setApplications([]) // Set empty array on error
-            }
-
-            // Fetch interviews
-            try {
-                const res2 = await axios.post(
-                    "/api/recruiter/get_interview",
-                    { status: "SCHEDULED", cursor: null },
-                    { withCredentials: true },
-                )
-                const data2 = await res2.data
-                setInterviews((data2.interviews || []).slice(0, 2))
-            } catch (error) {
-                console.error("Error fetching interviews:", error)
-                toast.error("Failed to load interviews")
-                setInterviews([]) // Set empty array on error
-            }
-
-            // Fetch stats
-            try {
-                const res3 = await axios.get("/api/recruiter/stats/dashboard")
-                const data3 = await res3.data
-                setStat({
-                    jobs: data3.jobs || 0,
-                    applications: data3.applications || 0,
-                    interviews: data3.interviews || 0,
-                    scheduled: data3.scheduled || 0,
-                })
-                console.log(data3)
-            } catch (error) {
-                console.error("Error fetching stats:", error)
-                setStat({
-                    jobs: 0,
-                    applications: 0,
-                    interviews: 0,
-                    scheduled: 0,
-                })
-            }
-
-            // Always set loading to false, even if all requests fail
-            setInitialLoad(false)
         }
         fetchDashboardData()
     }, [setJobs, setApplications, setInterviews])

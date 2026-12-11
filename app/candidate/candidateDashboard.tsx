@@ -56,61 +56,41 @@ export default function CandidateClientDashboardPage() {
             const payload1 = { filter: "", search: "", cursor: null }
             const payload2 = { department: [], experience: [], type: [], search: "", cursor: null }
 
-            console.log("fetching jobs")
-
-            // Fetch jobs
             try {
-                const res = await axios.post("/api/candidate/getjob", payload2)
-                const data = await res.data
-                setJobs(data.job || [])
-            } catch (error) {
-                console.error("Error fetching jobs:", error)
-                setJobs([])
-            }
-
-            // Fetch applications
-            try {
-                const res1 = await axios.post("/api/candidate/get_applications", payload1, { withCredentials: true })
-                const data1 = await res1.data
-                setApplications(data1.applications || [])
-            } catch (error) {
-                console.error("Error fetching applications:", error)
-                setApplications([])
-            }
-
-            // Fetch interviews
-            try {
-                const res2 = await axios.get("/api/candidate/get_interviews", { withCredentials: true })
-                const data2 = await res2.data
-                setInterviews(data2.interviews || [])
-            } catch (error) {
-                console.error("Error fetching interviews:", error)
-                setInterviews([])
-            }
-
-            // Fetch stats
-            try {
-                const res3 = await axios.get("/api/candidate/stats/dashboard", { withCredentials: true })
-                const data3 = await res3.data
-                setStat({
-                    applications: data3.applications || 0,
-                    jobs: data3.jobs || 0,
-                    resumeScore: data3.resumeScore || 0,
-                    interviews: data3.interviews || 0
-                })
-            } catch (error) {
-                console.error("Error fetching stats:", error)
-                setStat({
-                    applications: 0,
-                    jobs: 0,
-                    resumeScore: 0,
-                    interviews: 0
-                })
+                await Promise.all([
+                    axios.post("/api/candidate/getjob", payload2)
+                        .then(({ data }) => setJobs(data.job || []))
+                        .catch((error) => {
+                            console.error("Error fetching jobs:", error)
+                            setJobs([])
+                        }),
+                    axios.post("/api/candidate/get_applications", payload1, { withCredentials: true })
+                        .then(({ data }) => setApplications(data.applications || []))
+                        .catch((error) => {
+                            console.error("Error fetching applications:", error)
+                            setApplications([])
+                        }),
+                    axios.get("/api/candidate/get_interviews", { withCredentials: true })
+                        .then(({ data }) => setInterviews(data.interviews || []))
+                        .catch((error) => {
+                            console.error("Error fetching interviews:", error)
+                            setInterviews([])
+                        }),
+                    axios.get("/api/candidate/stats/dashboard", { withCredentials: true })
+                        .then(({ data }) => setStat({
+                            applications: data.applications || 0,
+                            jobs: data.jobs || 0,
+                            resumeScore: data.resumeScore || 0,
+                            interviews: data.interviews || 0
+                        }))
+                        .catch((error) => {
+                            console.error("Error fetching stats:", error)
+                            setStat({ applications: 0, jobs: 0, resumeScore: 0, interviews: 0 })
+                        }),
+                ])
             } finally {
                 setInitialLoad(false)
             }
-
-            // Always set loading to false, even if all requests fail
 
         }
 

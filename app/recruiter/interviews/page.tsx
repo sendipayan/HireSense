@@ -129,49 +129,44 @@ export default function RecruiterInterviewsPage() {
             setIntialLoading(true)
 
             try {
-                const res = await axios.post("/api/recruiter/get_waitlist", { withCredentials: true })
-                console.log(res.data)
-                if (res.status === 200) {
-                    setApplications(res.data.applications)
-                    setSecondCursor(res.data.cursor)
-                    setSecondHasMore(res.data.hasMore)
-                }
-
-            } catch (err) {
-                console.log("Error fetching waitiing list: ", err)
-            }
-
-            try {
-                const res = await axios.get("/api/recruiter/stats/interview", { withCredentials: true })
-                console.log(res.data)
-                if (res.status === 200) {
-                    setStat(res.data)
-                }
-            } catch (err) {
-                console.log("Error fetching stats: ", err)
-            }
-
-            try {
-                const res2 = await axios.post("/api/recruiter/get_interview", { withCredentials: true })
-                console.log(res2.data)
-                if (res2.status === 200) {
-                    setInterviews(res2.data.interviews)
-                    setThirdCursor(res2.data.cursor)
-                    setThirdHasMore(res2.data.hasMore)
-                }
-
-            } catch (err) {
-                console.log("Error fetching interviews: ", err)
-            }
-
-            try {
-                const res3 = await axios.get("/api/getjob", { withCredentials: true })
-                console.log(res3.data)
-                if (res3.status === 200) {
-                    setJobs(res3.data.job)
-                }
-            } catch (err) {
-                console.log("Error fetching jobs: ", err)
+                await Promise.all([
+                    axios.post("/api/recruiter/get_waitlist", { withCredentials: true })
+                        .then((res) => {
+                            console.log(res.data)
+                            if (res.status === 200) {
+                                setApplications(res.data.applications)
+                                setSecondCursor(res.data.cursor)
+                                setSecondHasMore(res.data.hasMore)
+                            }
+                        })
+                        .catch((err) => console.log("Error fetching waitiing list: ", err)),
+                    axios.get("/api/recruiter/stats/interview", { withCredentials: true })
+                        .then((res) => {
+                            console.log(res.data)
+                            if (res.status === 200) {
+                                setStat(res.data)
+                            }
+                        })
+                        .catch((err) => console.log("Error fetching stats: ", err)),
+                    axios.post("/api/recruiter/get_interview", { withCredentials: true })
+                        .then((res) => {
+                            console.log(res.data)
+                            if (res.status === 200) {
+                                setInterviews(res.data.interviews)
+                                setThirdCursor(res.data.cursor)
+                                setThirdHasMore(res.data.hasMore)
+                            }
+                        })
+                        .catch((err) => console.log("Error fetching interviews: ", err)),
+                    axios.get("/api/getjob", { withCredentials: true })
+                        .then((res) => {
+                            console.log(res.data)
+                            if (res.status === 200) {
+                                setJobs(res.data.job)
+                            }
+                        })
+                        .catch((err) => console.log("Error fetching jobs: ", err)),
+                ])
             } finally {
                 setIntialLoading(false)
             }
